@@ -1,0 +1,30 @@
+def farthest_node_and_dist(graph, start):
+    # returns (node, distance, parent_map)
+    q = deque([start])
+    dist = {start: 0}
+    parent = {start: None}
+    last = start
+    while q:
+        node = q.popleft()
+        last = node
+        for neigh in graph[node]:
+            if neigh not in dist:
+                dist[neigh] = dist[node] + 1
+                parent[neigh] = node
+                q.append(neigh)
+    # last is one farthest by BFS order; find actual farthest by max dist:
+    far_node = max(dist, key=lambda x: dist[x])
+    return far_node, dist[far_node], parent
+
+# diameter using two BFS
+v, _, _ = farthest_node_and_dist(graph, 'A')   # step 1
+w, diameter, parent = farthest_node_and_dist(graph, v)  # step 2
+print("Diameter length:", diameter)
+# to reconstruct path from v to w:
+path = []
+cur = w
+while cur is not None:
+    path.append(cur)
+    cur = parent[cur]
+path.reverse()
+print("Longest path:", path)
